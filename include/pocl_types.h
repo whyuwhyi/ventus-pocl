@@ -36,8 +36,8 @@
 
 #ifdef __OPENCL_VERSION__
 
-#if (__clang_major__ >= 13)
-/* required for LLVM 13+ */
+#if (__clang_major__ >= 13) && (__clang_major__ < 16)
+/* Clang 16+ provides reserve_id_t as a builtin OpenCL type. */
 typedef unsigned reserve_id_t;
 #endif
 

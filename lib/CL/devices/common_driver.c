@@ -823,18 +823,26 @@ pocl_driver_setup_metadata (cl_device_id device, cl_program program,
     return pocl_setup_builtin_metadata (device, program, program_device_i);
 
 #ifdef ENABLE_LLVM
-  unsigned num_kernels
-      = pocl_llvm_get_kernel_count (program, program_device_i);
+  int num_kernels = pocl_llvm_get_kernel_count (program, program_device_i);
 
   /* TODO zero kernels in program case */
-  if (num_kernels)
+  if (num_kernels > 0)
     {
       program->num_kernels = num_kernels;
       program->kernel_meta
           = calloc (program->num_kernels, sizeof (pocl_kernel_metadata_t));
-      pocl_llvm_get_kernels_metadata (program, program_device_i);
+      if (program->kernel_meta == NULL)
+        return 0;
+      if (pocl_llvm_get_kernels_metadata (program, program_device_i)
+          != CL_SUCCESS)
+        {
+          POCL_MEM_FREE (program->kernel_meta);
+          program->kernel_meta = NULL;
+          program->num_kernels = 0;
+          return 0;
+        }
     }
-  return 1;
+  return (num_kernels > 0);
 #else
   return 0;
 #endif
@@ -1199,4 +1207,3 @@ pocl_cpu_gvar_init_callback(cl_program program, cl_uint dev_i,
                 0, 0, 0);
 #endif
 }
-

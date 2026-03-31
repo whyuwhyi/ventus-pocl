@@ -483,10 +483,31 @@ int pocl_llvm_build_program(cl_program program,
 
   LangOptions *la = pocl_build.getLangOpts();
   PreprocessorOptions &po = pocl_build.getPreprocessorOpts();
+  clang::LangStandard::Kind OCLStd = clang::LangStandard::lang_opencl12;
+  switch (cl_std_i) {
+  case 100:
+    OCLStd = clang::LangStandard::lang_opencl10;
+    break;
+  case 110:
+    OCLStd = clang::LangStandard::lang_opencl11;
+    break;
+  case 120:
+    OCLStd = clang::LangStandard::lang_opencl12;
+    break;
+  case 200:
+    OCLStd = clang::LangStandard::lang_opencl20;
+    break;
+  case 300:
+    OCLStd = clang::LangStandard::lang_opencl30;
+    break;
+  default:
+    OCLStd = clang::LangStandard::lang_opencl12;
+    break;
+  }
 
 #ifndef LLVM_OLDER_THAN_15_0
   LangOptions::setLangDefaults(*la, clang::Language::OpenCL, triple,
-                               po.Includes, clang::LangStandard::lang_opencl12);
+                               po.Includes, OCLStd);
 #else
   pocl_build.setLangDefaults(*la,
                              clang::InputKind(clang::Language::OpenCL),
@@ -496,7 +517,7 @@ int pocl_llvm_build_program(cl_program program,
 #else
                              po,
 #endif
-                             clang::LangStandard::lang_opencl12);
+                             OCLStd);
 #endif
 
   // LLVM 3.3 and older do not set that char is signed which is

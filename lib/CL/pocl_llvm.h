@@ -100,7 +100,7 @@ extern "C" {
    *
    * Results are valid as long as program binary is not modified.
    */
-  unsigned pocl_llvm_get_kernel_count (cl_program program, unsigned device_i);
+  int pocl_llvm_get_kernel_count (cl_program program, unsigned device_i);
 
   /** Compile the kernel in infile from LLVM bitcode to native object file for
    * device, into outfile.

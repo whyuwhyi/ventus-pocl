@@ -810,7 +810,7 @@ int pocl_llvm_get_kernels_metadata(cl_program program, unsigned device_i) {
 }
 
 
-unsigned pocl_llvm_get_kernel_count(cl_program program, unsigned device_i) {
+int pocl_llvm_get_kernel_count(cl_program program, unsigned device_i) {
 
   cl_context ctx = program->context;
   PoclLLVMContextData *llvm_ctx = (PoclLLVMContextData *)ctx->llvm_context_data;
@@ -830,7 +830,7 @@ unsigned pocl_llvm_get_kernel_count(cl_program program, unsigned device_i) {
   }
   // LLVM 3.9 does not use opencl.kernels meta, but kernel_arg_* function meta
   else {
-    unsigned kernel_count = 0;
+    int kernel_count = 0;
     for (llvm::Module::iterator i = mod->begin(), e = mod->end(); i != e; ++i) {
       if (i->getMetadata("kernel_arg_access_qual")
           && i->getName() != POCL_GVAR_INIT_KERNEL_NAME) {
